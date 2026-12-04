@@ -1,41 +1,44 @@
 # Workshop & Event Management System
 
-A complete, beginner-friendly workshop/event admin dashboard using plain HTML, CSS, vanilla JavaScript, PHP PDO, and MySQL/MariaDB. It uses the supplied `workshop_event_management` schema and sample records.
+EventSphere is a general-purpose event operations dashboard for independent organizers, companies, organizations, event agencies, and communities. Use it to manage workshops, seminars, conferences, training sessions, and other events. It is not limited to schools, colleges, or universities.
 
-## Requirements
-- XAMPP (Apache, MySQL/MariaDB, PHP 8 recommended)
-- Browser with JavaScript enabled
-- Optional: G++/MinGW for the C++ queue demo
+## Technology
+- HTML5, CSS3, and vanilla JavaScript
+- PHP with PDO prepared statements
+- MySQL/MariaDB
+- Optional standalone C++ FIFO registration waiting queue (`cpp/registration_queue.cpp`)
 
-## Install on XAMPP
-1. Download the repository ZIP from GitHub (`Code` → `Download ZIP`) and extract it, or clone the repository.
-2. Put the project folder in `C:\xampp\htdocs\workshop_event_management_app` (Windows) or your XAMPP `htdocs` directory.
-3. Start **Apache** and **MySQL** from the XAMPP Control Panel.
-4. Open `http://localhost/phpmyadmin/`.
-5. Import `workshop_event_management.sql` using the **Import** tab. This script creates the database and tables and inserts the supplied sample rows. **Importing drops/recreates the eight project tables**, so do not import over data you need to keep.
-6. Verify `config.php`: host `127.0.0.1`, database `workshop_event_management`, username `root`, blank password are XAMPP defaults. Update if your local credentials differ.
-7. Visit `http://localhost/workshop_event_management_app/`.
+## Existing database and data safety
+The application connects to the existing `workshop_event_management` database and uses its eight existing tables: `events`, `participants`, `organizers`, `venues`, `registrations`, `attendance`, `payments`, and `feedback`.
 
-## Features
-- Dashboard totals and paid amount statistics.
-- Read/create/update/delete screens for events, participants, organizers, venues, registrations, attendance, payments, and feedback.
-- Related organizer, venue, participant, event, and registration names shown with basic JOIN queries.
-- Search for events, people, organizers, and venues.
-- PDO prepared statements and understandable foreign-key/duplicate-registration errors.
-- Responsive sidebar, data tables, forms, and notifications.
-- `cpp/registration_queue.cpp`: independent fixed-size circular FIFO queue demonstration.
+**Do not import `workshop_event_management.sql` over a database containing records you want to keep.** The supplied setup dump contains `DROP TABLE` statements and sample-data inserts. Importing it would remove/recreate tables and replace data. This application does not need a database reset or schema change: point `config.php` at your already imported database and keep using it.
 
-## Testing checklist
-- Open each sidebar section and check that imported sample records load.
-- Add a participant, edit their phone, search by name/email, then delete if not referenced.
-- Add/edit an organizer and venue; create an event selecting them.
-- Register a participant for an event. Try to register the same participant/event pair again: the existing unique key rejects duplicates.
-- Add attendance, payment, and feedback for a registration; edit each and verify the table refreshes.
-- Try deleting a referenced participant, event, venue, or registration. The app preserves foreign-key safety and reports that related records must be removed first.
-- Check dashboard counts and the paid payments total after changes.
+## XAMPP setup
+1. Put the project directory at `C:\xampp\htdocs\workshop_event_management_app`.
+2. Start Apache and MySQL in XAMPP.
+3. Set `config.php` to your database connection. Typical local XAMPP settings are host `127.0.0.1`, database `workshop_event_management`, username `root`, and a blank password.
+4. Open `http://localhost/workshop_event_management_app/`.
 
-## C++ queue
-From a terminal, compile and run (G++):
+## Modules
+- Dashboard statistics and recent events
+- Events: create, view, edit, delete, and search
+- Participants, organizers, and venues: create, view, edit, delete, and search
+- Registrations with participant/event names, duplicate protection, and status updates
+- Attendance, payments, and feedback management
+- Relationship-aware foreign key error messages
+
+All records and relationships are read from and written to MySQL. The current interface is the administration dashboard; there is no login page or separate public attendee portal in this version. Adding authentication or attendee self-service requires additional functionality and, for accounts, a suitable user-account design.
+
+## Test the app
+1. Open each sidebar module and check that existing database records appear.
+2. Add a test participant and edit their details.
+3. Add an event and select an existing organizer and venue.
+4. Register a participant for an event. A duplicate participant/event registration is rejected by the existing database unique key.
+5. Add or update attendance, payment, and feedback for a registration.
+6. Check the dashboard statistics, then remove test records only where no foreign-key-linked child records remain.
+
+## C++ queue demo
+From a terminal, compile and run with G++:
 
 ```sh
 cd cpp
@@ -43,8 +46,7 @@ g++ -std=c++11 -Wall -Wextra registration_queue.cpp -o registration_queue
 ./registration_queue
 ```
 
-On Windows, run `registration_queue.exe` after compilation. The bounded array queue supports enqueue, dequeue, display, front, empty, and full checks using FIFO order.
+The array-based circular queue demonstrates enqueue, dequeue, display, front, empty, and full operations using FIFO order.
 
-## Notes
-- No framework, external API, authentication, or schema changes are required.
-- This is a local university project. It is not hardened for public internet deployment; add authentication and CSRF protection before exposing it beyond localhost.
+## Local-project security note
+This project is intended for local XAMPP demonstration. It has no administrator authentication or CSRF protection; do not expose it directly to the public internet without adding appropriate security controls.
