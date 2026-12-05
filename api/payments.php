@@ -15,9 +15,11 @@ try {
     }
     $input = getInput();
     if ($action === 'create' || $action === 'update') {
+        $amountInput = $input['amount'] ?? '';
+        if ($amountInput === '' || !is_numeric($amountInput) || (float) $amountInput < 0) sendJson(false, null, 'Payment amount must be a number that is zero or greater.');
         $values = [
             'registration_id' => (int) ($input['registration_id'] ?? 0),
-            'amount' => ($input['amount'] ?? '') !== '' ? (float) $input['amount'] : null,
+            'amount' => (float) $amountInput,
             'payment_method' => trim($input['payment_method'] ?? '') ?: null,
             'payment_status' => trim($input['payment_status'] ?? 'Pending') ?: null,
             'payment_date' => ($input['payment_date'] ?? '') ?: null
@@ -29,6 +31,7 @@ try {
             sendJson(true, ['payment_id' => $pdo->lastInsertId()], 'Payment recorded successfully.');
         }
         $values['id'] = (int) ($input['id'] ?? 0);
+        if ($values['id'] < 1) sendJson(false, null, 'A valid payment ID is required.');
         $statement = $pdo->prepare('UPDATE payments SET registration_id=:registration_id,amount=:amount,payment_method=:payment_method,payment_status=:payment_status,payment_date=:payment_date WHERE payment_id=:id');
         $statement->execute($values);
         sendJson(true, null, 'Payment updated successfully.');

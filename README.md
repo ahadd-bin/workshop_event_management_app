@@ -1,44 +1,28 @@
 # Workshop & Event Management System
 
-This is a general-purpose event operations dashboard for independent organizers, companies, organizations, event agencies, and communities. It can be used to manage workshops, seminars, conferences, training sessions, and other events.
+General-purpose management dashboard for workshops, seminars, conferences, training sessions, and other events. Built with HTML, CSS, vanilla JavaScript, PHP/PDO, and MySQL/MariaDB.
 
-## Technology
-- HTML5, CSS3, and vanilla JavaScript
-- PHP with PDO prepared statements
-- MySQL/MariaDB
-- Optional standalone C++ FIFO registration waiting queue (`cpp/registration_queue.cpp`)
+## Existing database safety
+The app connects to the existing `workshop_event_management` database and its eight tables. It does not reset the database. The setup SQL now uses `CREATE TABLE IF NOT EXISTS` and `INSERT IGNORE`; it contains no DROP/TRUNCATE statements. Re-importing it will not delete or overwrite existing records. Existing tables are not migrated or modified by this script.
 
-## Existing database and data safety
-The application connects to the existing `workshop_event_management` database and uses its eight existing tables: `events`, `participants`, `organizers`, `venues`, `registrations`, `attendance`, `payments`, and `feedback`.
-
-Do not import or run a database reset script over a database containing records you want to keep. The application code does not create or recreate the existing tables and does not delete existing records.
-
-## XAMPP setup
-1. Put the project directory at `C:\xampp\htdocs\workshop_event_management_app`.
-2. Start Apache and MySQL in XAMPP.
-3. Set `config.php` to your database connection. Typical local XAMPP settings are host `127.0.0.1`, database `workshop_event_management`, username `root`, and a blank password.
+## XAMPP
+1. Place the project in `C:\xampp\htdocs\workshop_event_management_app`.
+2. Start Apache and MySQL.
+3. Set connection values through environment variables if needed. Standard local defaults are `127.0.0.1`, database `workshop_event_management`, username `root`, blank password. You may create an untracked `config.local.php` for local-only overrides; never commit real passwords.
 4. Open `http://localhost/workshop_event_management_app/`.
+5. Do not import the setup SQL over production data. It is intended for initial setup and is idempotent, but existing schema differences still require manual review.
 
 ## Modules
-- Dashboard statistics and recent events
-- Events: create, view, edit, delete, and search
-- Participants, organizers, and venues: create, view, edit, delete, and search
-- Registrations with participant/event names, duplicate protection, and status updates
-- Attendance, payments, and feedback management
+Dashboard; events; participants; organizers; venues; registrations; attendance; payments; feedback. PHP APIs use PDO prepared statements and validate names, email addresses, event capacity, dates, and non-negative payment amounts. Registration capacity checks lock the selected event row during writes. Foreign keys and unique constraints remain authoritative.
 
-## Test the app
-1. Open each sidebar module and check that existing database records appear.
-2. Add a test participant and edit their details.
-3. Add an event and select an existing organizer and venue.
-4. Register a participant for an event. Duplicate participant/event registrations are rejected by the existing database unique key.
-5. Add or update attendance, payment, and feedback for a registration.
+## Security
+This project is a local XAMPP demo. There is no administrator login or CSRF protection. Do not host it publicly as-is; add authenticated sessions and CSRF defenses before any public deployment.
 
-## C++ queue demo
+## C++ queue
+`cpp/registration_queue.cpp` is a standalone educational FIFO queue demo. It is not connected to the website or MySQL.
+
 ```sh
 cd cpp
 g++ -std=c++11 -Wall -Wextra registration_queue.cpp -o registration_queue
 ./registration_queue
 ```
-
-## Local-project security note
-This project is intended for local XAMPP demonstration. It has no administrator authentication or CSRF protection; do not expose it directly to the public internet without appropriate security controls.

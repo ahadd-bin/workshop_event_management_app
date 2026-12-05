@@ -1,0 +1,6 @@
+# Keep local-only credentials, environment files, and compiled artifacts out of Git.
+config.local.php
+.env
+.env.*
+*.exe
+*.out
